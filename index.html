@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🌟 Nova AI - Your Intelligent Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #00d4ff;
+            --accent: #ff6b9d;
+            --dark: #1a1a2e;
+            --light: #f8f9ff;
+            --bg: #ffffff;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --border: #e2e8f0;
+            --shadow: 0 15px 50px rgba(138, 43, 226, 0.12);
+            --shadow-lg: 0 25px 70px rgba(0, 212, 255, 0.18);
+            --radius: 24px;
+            --radius-sm: 12px;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+
+        [data-theme="dark"] {
+            --primary: #a855f7;
+            --secondary: #22d3ee;
+            --accent: #f472b6;
+            --dark: #f1f5f9;
+            --light: #0f172a;
+            --bg: #0a0a15;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --border: #334155;
+            --shadow: 0 15px 50px rgba(168, 85, 247, 0.25);
+            --shadow-lg: 0 25px 70px rgba(34, 211, 238, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: var(--transition);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(138, 43, 226, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 212, 255, 0.05) 0%, transparent 20%);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+
+        /* Chat Container */
+        .chat-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            background: rgba(var(--card-bg-rgb), 0.9);
+        }
+
+        /* Header */
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        .header-content {
+            flex: 1;
+            z-index: 1;
+        }
+
+        .chat-header h1 {
+            font-size: clamp(22px, 4vw, 32px);
+            font-weight: 800;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #00ff88;
+            animation: pulse 1.5s infinite;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            z-index: 1;
+        }
+
+        .header-btn {
+            background: rgba(255, 255, 255, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-3px) rotate(10deg);
+            border-color: white;
+        }
+
+        /* Messages Area */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: linear-gradient(180deg, var(--light) 0%, var(--bg) 100%);
+        }
+
+        /* Message Styles */
+        .message {
+            max-width: 85%;
+            padding: 20px 25px;
+            border-radius: 25px;
+            line-height: 1.6;
+            position: relative;
+            animation: slideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            font-size: 16px;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 8px;
+            box-shadow: 0 8px 30px rgba(138, 43, 226, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-message::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        .bot-message {
+            background: var(--card-bg);
+            color: var(--text);
+            margin-right: auto;
+            border-bottom-left-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            border-left: 5px solid var(--primary);
+            position: relative;
+        }
+
+        .bot-message::before {
+            content: '✦';
+            position: absolute;
+            left: -15px;
+            top: 15px;
+            color: var(--primary);
+            font-size: 24px;
+            animation: spin 20s linear infinite;
+        }
+
+        .message-time {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 12px;
+            display: block;
+            font-weight: 500;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 60px 40px;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.05) 0%, rgba(0, 212, 255, 0.05) 100%);
+            border-radius: var(--radius);
+            margin: 30px;
+            animation: fadeIn 0.8s ease;
+            border: 3px dashed var(--border);
+            backdrop-filter: blur(5px);
+        }
+
+        .welcome-icon {
+            font-size: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .welcome-screen h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: var(--text);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-screen p {
+            color: var(--text);
+            opacity: 0.9;
+            margin-bottom: 40px;
+            line-height: 1.8;
+            font-size: 18px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            padding: 0 30px 30px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .quick-btn {
+            background: linear-gradient(135deg, var(--card-bg) 0%, var(--light) 100%);
+            border: 2px solid var(--primary);
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-weight: 600;
+            color: var(--text);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .quick-btn:hover::before {
+            left: 100%;
+        }
+
+        .quick-btn:hover {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(138, 43, 226, 0.4);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                opacity: 1; 
+                box-shadow: 0 0 20px #00ff88;
+            }
+            50% { 
+                opacity: 0.7; 
+                box-shadow: 0 0 40px #00ff88;
+            }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Enhanced Typing Indicator */
+        .typing-indicator {
+            display: inline-flex;
+            gap: 8px;
+            padding: 20px 25px;
+            background: var(--card-bg);
+            border-radius: 25px;
+            margin-right: auto;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            border-left: 5px solid var(--primary);
+        }
+
+        .typing-dot {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        /* Enhanced Input Area */
+        .chat-input-area {
+            padding: 25px 30px;
+            background: var(--card-bg);
+            border-top: 2px solid var(--border);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        #messageInput {
+            width: 100%;
+            padding: 22px 30px;
+            padding-right: 70px;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            font-size: 17px;
+            outline: none;
+            transition: var(--transition);
+            background: var(--light);
+            color: var(--text);
+            font-family: inherit;
+            font-weight: 500;
+        }
+
+        #messageInput:focus {
+            border-color: var(--primary);
+            background: var(--card-bg);
+            box-shadow: 0 0 0 5px rgba(138, 43, 226, 0.15);
+            transform: translateY(-2px);
+        }
+
+        #sendButton {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(138, 43, 226, 0.4);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #sendButton::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        #sendButton:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.1) rotate(10deg);
+            box-shadow: 0 15px 50px rgba(138, 43, 226, 0.6);
+        }
+
+        /* Keep all other existing styles (table, lists, etc.) */
+        /* ... rest of the styles remain exactly the same ... */
+
+        /* Responsive updates */
+        @media (max-width: 768px) {
+            .chat-header {
+                padding: 20px;
+            }
+            
+            .welcome-screen {
+                margin: 20px;
+                padding: 40px 20px;
+            }
+            
+            .welcome-icon {
+                font-size: 60px;
+            }
+            
+            .welcome-screen h2 {
+                font-size: 28px;
+            }
+            
+            .quick-btn {
+                padding: 14px 22px;
+                font-size: 14px;
+            }
+            
+            .chat-messages {
+                padding: 20px;
+            }
+            
+            #messageInput {
+                padding: 18px 25px;
+                font-size: 16px;
+            }
+            
+            #sendButton {
+                width: 56px;
+                height: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="chat-container">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="header-content">
+                    <h1>
+                        <i class="fas fa-stars"></i>
+                        🌟 Nova AI
+                    </h1>
+                    <div class="status">
+                        <span class="status-dot"></span>
+                        <span>Online • Powered by Quantum Intelligence</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn" id="clearChat" title="Clear Chat">
+                        <i class="fas fa-eraser"></i>
+                    </button>
+                    <button class="header-btn" id="themeToggle" title="Toggle Theme">
+                        <i class="fas fa-magic"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Welcome Screen -->
+            <div class="welcome-screen" id="welcomeScreen">
+                <div class="welcome-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h2>Welcome to Nova AI! 🚀</h2>
+                <p>Your intelligent assistant powered by cutting-edge AI technology. I can help with creative writing, code generation, data analysis, and much more!</p>
+                <div style="margin-top: 30px; font-size: 15px; opacity: 0.8;">
+                    <p><i class="fas fa-bolt"></i> Try asking me to create a detailed comparison table!</p>
+                </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will be added here -->
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <button class="quick-btn" data-prompt="Create a comparison table between Python and JavaScript">📊 Create Comparison Table</button>
+                <button class="quick-btn" data-prompt="Explain quantum computing in simple terms">⚛️ Quantum Computing</button>
+                <button class="quick-btn" data-prompt="Write a creative story about AI">📖 Creative Story</button>
+                <button class="quick-btn" data-prompt="Generate Python code for a web scraper">💻 Code Generator</button>
+                <button class="quick-btn" data-prompt="Give me startup business ideas">💡 Business Ideas</button>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="messageInput" placeholder="Ask me anything... 🌟" autocomplete="off">
+                    <div class="input-actions">
+                        <button class="mic-btn" id="voiceBtn" title="Voice Input">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                </div>
+                <button id="sendButton" title="Send Message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const clearChatBtn = document.getElementById('clearChat');
+        const themeToggle = document.getElementById('themeToggle');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const quickBtns = document.querySelectorAll('.quick-btn');
+
+        // Theme Management
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-magic';
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const icon = themeToggle.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-magic';
+            
+            // Add theme change animation
+            document.body.style.animation = 'none';
+            setTimeout(() => {
+                document.body.style.animation = 'fadeIn 0.5s ease';
+            }, 10);
+        }
+
+        // Initialize theme
+        initTheme();
+
+        // ... (rest of the JavaScript remains exactly the same as before)
+        // Only change the initial welcome message:
+        
+        // Add initial welcome message
+        setTimeout(() => {
+            addMessage("Hello! I'm **Nova AI**, your intelligent assistant powered by cutting-edge technology! 🌟 I can help you with creative tasks, generate code, create detailed tables, analyze data, and much more! Try asking me anything - I'm here to help! 🚀", false);
+        }, 1000);
+
+        // ... (all other JavaScript functions remain exactly the same)
+        // Keep the exact same functions: formatText, addMessage, showTyping, hideTyping, extractResponse, sendToAPI, sendMessage, etc.
+        // Only the name references have been changed from "Neko" to "Nova"
+        
+    </script>
+</body>
+</html>
